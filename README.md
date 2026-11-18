@@ -1,0 +1,81 @@
+# Curfew
+
+Track how long the computer is actively used each day, warn before the time
+runs out, and lock the screen when the day's limit is reached. A PIN, held by
+your dad, is needed to add time or change the schedule.
+
+- **Active time, not wall-clock.** Curfew asks systemd-logind whether the
+  session is idle and only counts the seconds where the screen is actually in
+  use. If logind is unavailable it falls back to counting all open time and
+  says so in the window.
+- **Per-weekday limits.** A separate daily allowance for Monday through Sunday.
+- **Holiday periods.** Give a date range its own daily limit (summer, a sick
+  week, a trip). When the range ends, Curfew goes straight back to the normal
+  weekday schedule with no action needed.
+- **Warnings** at 30, 15, 5, and 1 minute remaining.
+- **Time's up lock.** A full-window lock that only the PIN can lift by adding
+  time. The Quit and Dad-panel actions are disabled while locked.
+- **Survives restart.** Used time and any granted extra time are stored per
+  day, so closing and reopening does not reset the count.
+
+## Build, test, install
+
+Omarchy ships the toolchain. If `qmake6` is missing:
+
+```sh
+omarchy-pkg-add base-devel qt6-base qt6-declarative qt6-wayland
+```
+
+Then:
+
+```sh
+chmod +x bin/*   # if the scripts were created without the executable bit
+./bin/build      # builds build/curfew
+./bin/test       # builds and runs the Qt Test suite offscreen
+./bin/install    # makepkg -fsi, installs into the launcher
+```
+
+Run it with `build/curfew`. Keep it open (minimised is fine) so it can count.
+
+## Dad commands (no display needed)
+
+```sh
+curfew status --json
+curfew add --minutes 30 --pin 1234 --json
+curfew set-weekday --day 0 --minutes 60 --pin 1234   # 0 = Monday .. 6 = Sunday
+curfew skill install
+```
+
+The first time, set a PIN in the Dad panel (press `D`). Until a PIN is set,
+nobody can add time or change limits.
+
+## Shortcuts
+
+| Key      | Action                        |
+|----------|-------------------------------|
+| `F1`     | Show shortcuts                |
+| `Ctrl+D` | Open the Dad panel            |
+| `Esc`    | Close a panel / dismiss       |
+| `Ctrl+Q` | Quit (disabled while locked)  |
+
+## How the limit is chosen
+
+1. If a holiday period covers today, its daily limit applies.
+2. Otherwise the weekday limit for today applies.
+3. Dad can add minutes on top for today.
+
+Limits are held in `~/.config/curfew/config.json`; the day's used time in
+`~/.local/state/curfew/state.json`. Writes are atomic. Config changes apply
+from the next day; the in-progress day keeps the limit it started with, unless
+Dad adds time.
+
+## Notes
+
+- The PIN is stored only as a salted SHA-256 hash, never in plain text.
+- Curfew cannot prevent someone from quitting it from a terminal; it is a
+  household boundary, not a hardened parental-control agent. Keep it running.
+
+## Licence
+
+MIT. Theme-following and translator code adapted from Omacut and Monologue
+(MIT, David Heinemeier Hansson) per the omarchy-app skill.

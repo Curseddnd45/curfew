@@ -1,0 +1,17 @@
+QT += core gui quick quickcontrols2 testlib dbus
+CONFIG += c++17 testcase
+TARGET = curfew_tests
+TEMPLATE = app
+
+INCLUDEPATH += ../src
+
+HEADERS += ../src/backend.h ../src/idlesource.h ../src/theme.h ../src/translator.h
+
+SOURCES += curfew_tests.cpp \
+    ../src/backend.cpp \
+    ../src/backend_actions.cpp \
+    ../src/backend_io.cpp \
+    ../src/backend_text.cpp \
+    ../src/idlesource.cpp \
+    ../src/theme.cpp \
+    ../src/translator.cpp

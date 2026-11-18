@@ -1,0 +1,24 @@
+pkgname=curfew
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Track screen time and lock the computer when the daily limit is reached'
+arch=('x86_64' 'aarch64')
+url='https://github.com/omacom/omarchy-pkgs'
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'xdg-desktop-portal' 'systemd')
+makedepends=('gcc' 'make' 'qt6-base' 'qt6-declarative')
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/.."
+  ./bin/build
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 build/curfew "$pkgdir/usr/bin/curfew"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$startdir/curfew.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/curfew.svg"
+  install -Dm644 "$startdir/curfew.desktop" "$pkgdir/usr/share/applications/curfew.desktop"
+}

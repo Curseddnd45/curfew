@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Curfew
+Comment=Track screen time and lock the computer when the limit is reached
+Exec=curfew
+Icon=curfew
+Terminal=false
+Categories=Utility;
+StartupWMClass=curfew
+Name[da]=Nattestid
+Comment[da]=Følg skærmtid og lås computeren, når grænsen er nået
+Name[de]=Bildschirmzeit
+Comment[de]=Verfolge Bildschirmzeit und sperr den Computer, wenn das Limit erreicht ist
+Name[pt_BR]=Tempo de tela
+Comment[pt_BR]=Acompanha o tempo de tela e bloqueia o computador quando o limite é atingido

@@ -14,7 +14,6 @@ Backend::Backend(QObject *parent, const QString &configDir, const QString &state
       m_idle(idle ? idle : new IdleSource(this)) {
     loadConfig();
     loadState();
-    m_lastCreditMs = QDateTime::currentMSecsSinceEpoch();
 
     const QDate today = QDate::currentDate();
     if (m_day != today) {
@@ -44,33 +43,8 @@ void Backend::tick() {
 
     // The clock stops while locked: staring at the lock screen must not drain
     // time Dad just added.
-    const bool active = !m_locked && m_idle->isActive();
-    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-
-    if (m_wasActive && !active) {
-        // Just went idle. The idle timeout before this event was the user's
-        // inactive window, so any time credited during that grace period was
-        // not real usage — give it back.
-        const qint64 graceEndMs = nowMs - (qint64)m_idle->idleTimeoutMs() * 1000;
-        const int overCreditSec = static_cast<int>((m_lastCreditMs - graceEndMs) / 1000);
-        for (int i = 0; i < overCreditSec; ++i) {
-            if (m_usedSeconds > 0)
-                --m_usedSeconds;
-        }
-        m_lastCreditMs = nowMs;
-    } else if (active) {
-        // Credit elapsed real time while the user has been active, instead of
-        // blindly adding a second per tick.
-        const int sec = static_cast<int>((nowMs - m_lastCreditMs) / 1000);
-        if (sec > 0) {
-            m_usedSeconds += sec;
-            m_lastCreditMs += sec * 1000;
-        }
-    } else {
-        // Idle (or locked): stop crediting until activity resumes.
-        m_lastCreditMs = nowMs;
-    }
-    m_wasActive = active;
+    if (!m_locked && m_idle->isActive())
+        ++m_usedSeconds;
 
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
     if (!m_locked)
@@ -89,7 +63,6 @@ void Backend::rolloverIfNeeded() {
         return;
     m_day = today;
     m_usedSeconds = 0;
-    m_lastCreditMs = QDateTime::currentMSecsSinceEpoch();
     m_firedWarnings.clear();
     m_limitSeconds = resolveBaseSeconds(today);
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;

@@ -28,6 +28,7 @@ void dbg(const char *line) {
 
 // Seconds without keyboard/mouse input before the compositor reports the
 // user as idle. Tweak here if you want the cutoff sooner or later.
+constexpr uint32_t kIdleTimeoutMs = 3000;
 
 // Candidate paths for the caller's own logind session. logind exposes a
 // symbolic "self" path plus numeric auto_/_<id> paths; try each so this works

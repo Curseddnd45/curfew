@@ -2,7 +2,6 @@
 
 #include <QObject>
 #include <QString>
-#include <cstdint>
 
 struct wl_display;
 struct wl_registry;
@@ -24,10 +23,6 @@ class IdleSource : public QObject {
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
 
 public:
-    // Seconds without keyboard/mouse input before the compositor reports the
-    // user as idle. Tweak here if you want the cutoff sooner or later.
-    static constexpr uint32_t kIdleTimeoutMs = 3000;
-
     explicit IdleSource(QObject *parent = nullptr);
     ~IdleSource() override;
 
@@ -36,8 +31,6 @@ public:
     // True while the user is active (input within the idle window).
     // Always true when no source is available.
     bool isActive() const;
-
-    uint32_t idleTimeoutMs() const { return kIdleTimeoutMs; }
 
     // Deliver pending compositor input events. Call once per tick, before
     // reading isActive().

@@ -39,6 +39,8 @@ Backend::Backend(QObject *parent, const QString &configDir, const QString &state
 void Backend::tick() {
     rolloverIfNeeded();
 
+    m_idle->poll(); // deliver pending input events before reading the state
+
     // The clock stops while locked: staring at the lock screen must not drain
     // time Dad just added.
     if (!m_locked && m_idle->isActive())

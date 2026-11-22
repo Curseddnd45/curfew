@@ -4,10 +4,11 @@ Track how long the computer is actively used each day, warn before the time
 runs out, and lock the screen when the day's limit is reached. A PIN, held by
 your dad, is needed to add time or change the schedule.
 
-- **Active time, not wall-clock.** Curfew asks systemd-logind whether the
-  session is idle and only counts the seconds where the screen is actually in
-  use. If logind is unavailable it falls back to counting all open time and
-  says so in the window.
+- **Active time, not wall-clock.** Curfew only counts seconds where you are
+  actually interacting with the computer: on Wayland it asks the compositor
+  (ext-idle-notify) and a second stops counting ~3 s after your last keypress
+  or mouse movement; on X11 it asks systemd-logind instead. If neither is
+  reachable it falls back to counting all open time and says so in the window.
 - **Per-weekday limits.** A separate daily allowance for Monday through Sunday.
 - **Holiday periods.** Give a date range its own daily limit (summer, a sick
   week, a trip). When the range ends, Curfew goes straight back to the normal

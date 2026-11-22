@@ -19,6 +19,11 @@ SOURCES += \
     src/backend_text.cpp \
     src/idlesource.cpp \
     src/theme.cpp \
-    src/translator.cpp
+    src/translator.cpp \
+    src/wlclient/ext_idle_notify_gen.c \
+    src/wlclient/wayland_core_gen.c
 
 RESOURCES += src/resources.qrc
+
+INCLUDEPATH += src/wlclient
+LIBS += -lwayland-client

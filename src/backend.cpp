@@ -73,6 +73,18 @@ void Backend::rolloverIfNeeded() {
     emit configChanged();
 }
 
+// Re-resolve today's limit from the (possibly just-changed) config and push the
+// new numbers downstream. Called when the dad updates the schedule so the
+// countdown reflects the new allowance immediately, not just after restart.
+void Backend::refreshTodayLimit() {
+    m_limitSeconds = resolveBaseSeconds(m_day);
+    m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
+    m_firedWarnings.clear();
+    m_warningActive = false;
+    m_warningMinutes = 0;
+    emit timeChanged();
+}
+
 int Backend::resolveBaseSeconds(const QDate &day) const {
     const int period = activePeriodIndex(day);
     if (period >= 0)

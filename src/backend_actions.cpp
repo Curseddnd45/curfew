@@ -61,6 +61,7 @@ bool Backend::setWeekday(int index, int minutes, const QString &pin) {
     m_error.clear();
     emit configChanged();
     persistConfig();
+    refreshTodayLimit(); // dad's new allowance applies to today immediately
     return true;
 }
 
@@ -85,6 +86,7 @@ bool Backend::addPeriod(const QString &name, const QString &start, const QString
     m_error.clear();
     emit configChanged();
     persistConfig();
+    refreshTodayLimit(); // new/changed period applies to today immediately
     return true;
 }
 
@@ -100,6 +102,7 @@ bool Backend::removePeriod(int index, const QString &pin) {
     m_error.clear();
     emit configChanged();
     persistConfig();
+    refreshTodayLimit(); // removed period falls back to the weekday schedule now
     return true;
 }
 

@@ -92,6 +92,20 @@ private slots:
         QCOMPARE(backend.remainingSeconds(), 600);
     }
 
+    void weekdayChangeUpdatesTodayRemaining()
+    {
+        QTemporaryDir cfg, state;
+        Backend backend(nullptr, cfg.path(), state.path());
+        QVERIFY(backend.changePin(QString(), "1234"));
+        const int todayIndex = QDate::currentDate().dayOfWeek() - 1; // 0 = Monday
+        const int before = backend.weekdayMinutes().at(todayIndex).toInt();
+        QCOMPARE(backend.limitSeconds(), before * 60);
+
+        QVERIFY(backend.setWeekday(todayIndex, 60, "1234"));
+        QCOMPARE(backend.limitSeconds(), 60 * 60); // dad's new limit applies today
+        QCOMPARE(backend.remainingSeconds(), 60 * 60);
+    }
+
     void themeFallsBack()
     {
         QTemporaryDir dir;

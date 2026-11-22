@@ -88,6 +88,7 @@ signals:
 private:
     void tick();
     void rolloverIfNeeded();
+    void refreshTodayLimit();
     int resolveBaseSeconds(const QDate &day) const;
     void fireWarnings();
     void emitTimeChanged();

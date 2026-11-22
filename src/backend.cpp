@@ -49,25 +49,21 @@ void Backend::tick() {
 
     if (m_wasActive && !active) {
         // Just went idle. The idle timeout before this event was the user's
-        // inactive window, so seconds credited during that grace period were
-        // not real usage — give them back, but never more than what this
-        // activity period actually credited.
+        // inactive window, so any time credited during that grace period was
+        // not real usage — give it back.
         const qint64 graceEndMs = nowMs - (qint64)m_idle->idleTimeoutMs() * 1000;
-        int overCreditSec = static_cast<int>((m_lastCreditMs - graceEndMs) / 1000);
-        if (overCreditSec > m_periodCreditedSec)
-            overCreditSec = m_periodCreditedSec;
-        m_usedSeconds -= overCreditSec;
-        m_periodCreditedSec = 0;
+        const int overCreditSec = static_cast<int>((m_lastCreditMs - graceEndMs) / 1000);
+        for (int i = 0; i < overCreditSec; ++i) {
+            if (m_usedSeconds > 0)
+                --m_usedSeconds;
+        }
         m_lastCreditMs = nowMs;
     } else if (active) {
         // Credit elapsed real time while the user has been active, instead of
         // blindly adding a second per tick.
-        if (!m_wasActive)
-            m_periodCreditedSec = 0; // a new activity period starts here
         const int sec = static_cast<int>((nowMs - m_lastCreditMs) / 1000);
         if (sec > 0) {
             m_usedSeconds += sec;
-            m_periodCreditedSec += sec;
             m_lastCreditMs += sec * 1000;
         }
     } else {

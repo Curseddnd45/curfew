@@ -132,9 +132,7 @@ private:
     int m_sincePersist = 0;
 
     // Idle bookkeeping: m_lastCreditMs is the credit clock for the current
-    // active period, m_periodCreditedSec counts what was credited during it,
-    // and m_wasActive remembers the previous tick's idle state.
+    // active period, m_wasActive remembers the previous tick's idle state.
     qint64 m_lastCreditMs = 0;
-    int m_periodCreditedSec = 0;
     bool m_wasActive = false;
 };

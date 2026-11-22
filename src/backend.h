@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
+#include <cstdint>
 
 #include "idlesource.h"
 
@@ -129,4 +130,9 @@ private:
     int m_warningMinutes = 0;
     QString m_error;
     int m_sincePersist = 0;
+
+    // Idle bookkeeping: m_lastCreditMs is the credit clock for the current
+    // active period, m_wasActive remembers the previous tick's idle state.
+    qint64 m_lastCreditMs = 0;
+    bool m_wasActive = false;
 };

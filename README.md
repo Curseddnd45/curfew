@@ -13,7 +13,8 @@ your dad, is needed to add time or change the schedule.
 - **Holiday periods.** Give a date range its own daily limit (summer, a sick
   week, a trip). When the range ends, Curfew goes straight back to the normal
   weekday schedule with no action needed.
-- **Warnings** at 30, 15, 5, and 1 minute remaining.
+- **Warnings** at 30, 15, and 2 minutes remaining, shown as desktop
+  notifications in the corner of the screen as well as in the window.
 - **Time's up lock.** A full-window lock that only the PIN can lift by adding
   time. The Quit and Dad-panel actions are disabled while locked.
 - **Survives restart.** Used time and any granted extra time are stored per

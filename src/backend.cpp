@@ -1,10 +1,14 @@
 #include "backend.h"
 
 #include <QDate>
+#include <QDBusConnection>
+#include <QDBusInterface>
 #include <QDir>
 #include <QLocale>
 #include <QString>
+#include <QStringList>
 #include <QVariantList>
+#include <QVariantMap>
 
 Backend::Backend(QObject *parent, const QString &configDir, const QString &stateDir,
                  IdleSource *idle)
@@ -46,7 +50,12 @@ void Backend::tick() {
     if (!m_locked && m_idle->isActive())
         ++m_usedSeconds;
 
+    const bool wasLocked = m_locked;
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
+    if (m_locked && !wasLocked && !m_notifiedTimeUp) {
+        m_notifiedTimeUp = true;
+        notify(tr("Time's up"), tr("Curfew has locked the screen. Ask Dad to add time."), true);
+    }
     if (!m_locked)
         fireWarnings();
 
@@ -68,6 +77,7 @@ void Backend::rolloverIfNeeded() {
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
     m_warningActive = false;
     m_warningMinutes = 0;
+    m_notifiedTimeUp = false;
     m_sincePersist = 0;
     persistState();
     emit configChanged();
@@ -82,6 +92,7 @@ void Backend::refreshTodayLimit() {
     m_firedWarnings.clear();
     m_warningActive = false;
     m_warningMinutes = 0;
+    m_notifiedTimeUp = false;
     emit timeChanged();
 }
 
@@ -100,7 +111,7 @@ void Backend::fireWarnings() {
     if (remaining <= 0)
         return;
     const int remainingMinutes = remaining / 60;
-    for (const int threshold : {30, 15, 5, 1}) {
+    for (const int threshold : {30, 15, 2}) {
         if (threshold * 60 >= m_limitSeconds) // threshold must fit the day's limit
             continue;
         if (m_firedWarnings.contains(QString::number(threshold)))
@@ -110,8 +121,27 @@ void Backend::fireWarnings() {
             m_warningMinutes = threshold;
             m_warningActive = true;
             emit warningFired(threshold);
+            notify(tr("Curfew"), warningText(), false);
         }
     }
+}
+
+// Show a desktop notification in the corner of the screen through the
+// freedesktop notification service (mako, swaync, dunst, ...). If there is no
+// notification daemon running, this quietly does nothing.
+void Backend::notify(const QString &summary, const QString &body, bool urgent) {
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected())
+        return;
+    QDBusInterface iface(QStringLiteral("org.freedesktop.Notifications"),
+                         QStringLiteral("/org/freedesktop/Notifications"),
+                         QStringLiteral("org.freedesktop.Notifications"), bus);
+    if (!iface.isValid())
+        return;
+    QVariantMap hints;
+    hints.insert(QStringLiteral("urgency"), urgent ? 2 : 1); // 2 = critical, 1 = normal
+    iface.call(QStringLiteral("Notify"), QStringLiteral("Curfew"), 0u, QString(),
+               summary, body, QStringList(), hints, 8000);
 }
 
 void Backend::emitTimeChanged() {

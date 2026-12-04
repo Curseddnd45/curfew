@@ -13,7 +13,7 @@
 #include "idlesource.h"
 
 // Curfew's core: tracks active (non-idle) screen time for the day, applies the
-// weekday or holiday limit, warns at 30/15/5/1 minutes remaining, and locks
+// weekday or holiday limit, warns at 30/15/2 minutes remaining, and locks
 // when the time is gone. All dad-gated changes verify a PIN. State and config
 // are persisted to disk as JSON (config in ~/.config/curfew, state in
 // ~/.local/state/curfew) and survive closing the window.
@@ -91,6 +91,7 @@ private:
     void refreshTodayLimit();
     int resolveBaseSeconds(const QDate &day) const;
     void fireWarnings();
+    void notify(const QString &summary, const QString &body, bool urgent);
     void emitTimeChanged();
 
     bool checkPin(const QString &pin) const;
@@ -125,6 +126,7 @@ private:
     bool m_idleAvailable = false;
     QTimer m_timer;
     bool m_locked = false;
+    bool m_notifiedTimeUp = false; // "time's up" notification already sent today
     bool m_warningActive = false;
     int m_warningMinutes = 0;
     QString m_error;

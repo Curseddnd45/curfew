@@ -42,6 +42,7 @@ bool Backend::addTime(int minutes, const QString &pin) {
     m_limitSeconds += minutes * 60;
     m_firedWarnings.clear(); // fresh countdown after more time is granted
     m_warningActive = false;
+    m_notifiedTimeUp = false;
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
     m_error.clear();
     emit timeChanged();

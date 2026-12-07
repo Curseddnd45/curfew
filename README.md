@@ -6,7 +6,7 @@ your dad, is needed to add time or change the schedule.
 
 - **Active time, not wall-clock.** Curfew only counts seconds where you are
   actually interacting with the computer: on Wayland it asks the compositor
-  (ext-idle-notify) and a second stops counting ~1 min after your last keypress
+  (ext-idle-notify) and a second stops counting ~15 s after your last keypress
   or mouse movement; on X11 it asks systemd-logind instead. If neither is
   reachable it falls back to counting all open time and says so in the window.
 - **Per-weekday limits.** A separate daily allowance for Monday through Sunday.

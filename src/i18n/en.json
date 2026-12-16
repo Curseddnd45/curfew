@@ -41,6 +41,11 @@
   "Close": "Close",
   "No limit set.": "No limit set.",
   "Period: %1": "Period: %1",
+  "Counting:": "Counting:",
+  "All the time": "All the time",
+  "Only when input": "Only when input",
+  "Count all the time": "Count all the time",
+  "Count only when input": "Count only when input",
   "Saved.": "Saved.",
   "%n minutes left": { "one": "%n minute left", "other": "%n minutes left" }
 }

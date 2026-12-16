@@ -106,6 +106,21 @@ private slots:
         QCOMPARE(backend.remainingSeconds(), 60 * 60);
     }
 
+    void allTimeModeSwitchPersists()
+    {
+        QTemporaryDir cfg, state;
+        {
+            Backend backend(nullptr, cfg.path(), state.path());
+            QVERIFY(!backend.allTime()); // default: count only while input is active
+            backend.setAllTime(true);
+            QVERIFY(backend.allTime());
+        }
+        Backend reloaded(nullptr, cfg.path(), state.path());
+        QVERIFY(reloaded.allTime());
+        reloaded.setAllTime(false);
+        QVERIFY(!reloaded.allTime());
+    }
+
     void themeFallsBack()
     {
         QTemporaryDir dir;

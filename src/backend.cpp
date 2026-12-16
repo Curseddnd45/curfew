@@ -47,7 +47,7 @@ void Backend::tick() {
 
     // The clock stops while locked: staring at the lock screen must not drain
     // time Dad just added.
-    if (!m_locked && m_idle->isActive())
+    if (!m_locked && (m_allTime || m_idle->isActive()))
         ++m_usedSeconds;
 
     const bool wasLocked = m_locked;

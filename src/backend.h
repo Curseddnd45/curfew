@@ -31,6 +31,7 @@ class Backend : public QObject {
     Q_PROPERTY(QString activePeriodName READ activePeriodName NOTIFY configChanged)
     Q_PROPERTY(bool pinSet READ pinSet NOTIFY configChanged)
     Q_PROPERTY(bool idleAvailable READ idleAvailable NOTIFY idleChanged)
+    Q_PROPERTY(bool allTime READ allTime NOTIFY configChanged)
     Q_PROPERTY(QVariantList weekdayMinutes READ weekdayMinutes NOTIFY configChanged)
     Q_PROPERTY(QVariantList periods READ periods NOTIFY configChanged)
     Q_PROPERTY(bool warningActive READ warningActive NOTIFY warningFired)
@@ -56,6 +57,7 @@ public:
     QString activePeriodName() const;
     bool pinSet() const { return !m_pinHash.isEmpty(); }
     bool idleAvailable() const { return m_idleAvailable; }
+    bool allTime() const { return m_allTime; }
     QVariantList weekdayMinutes() const;
     QVariantList periods() const;
     bool warningActive() const { return m_warningActive; }
@@ -72,6 +74,7 @@ public:
     Q_INVOKABLE bool changePin(const QString &currentPin, const QString &newPin);
 
     // --- UI helpers (not PIN-gated) ---
+    Q_INVOKABLE void setAllTime(bool on);
     Q_INVOKABLE void clearError();
     Q_INVOKABLE void clearWarning();
 
@@ -111,6 +114,7 @@ private:
     QString m_stateDir;
     QVariantList m_weekdayMinutes; // [Mon..Sun], minutes
     QVariantList m_periods;        // list of {name,start,end,minutes}
+    bool m_allTime = false;        // count all open time instead of input-only
     QString m_pinHash;
     QString m_pinSalt;
 

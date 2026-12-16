@@ -143,6 +143,24 @@ ApplicationWindow {
                 text: qsTr("Idle detection unavailable — counting all time the app is open.")
             }
 
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 10
+                Label {
+                    text: qsTr("Counting:") + " "
+                          + (backend.allTime || !backend.idleAvailable
+                             ? qsTr("All the time") : qsTr("Only when input"))
+                    opacity: 0.7
+                    font.pixelSize: 14
+                }
+                Button {
+                    enabled: backend.idleAvailable
+                    text: backend.allTime ? qsTr("Count only when input")
+                                          : qsTr("Count all the time")
+                    onClicked: backend.setAllTime(!backend.allTime)
+                }
+            }
+
             Item { Layout.fillHeight: true }
 
             RowLayout {

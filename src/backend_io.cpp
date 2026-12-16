@@ -62,6 +62,7 @@ void Backend::loadConfig() {
             periods.append(m);
         }
         m_periods = periods;
+        m_allTime = root.value("allTime").toBool(false);
 
         m_pinHash = root.value("pinHash").toString();
         m_pinSalt = root.value("pinSalt").toString();
@@ -88,6 +89,7 @@ void Backend::persistConfig() {
         periods.append(p);
     }
     root.insert("periods", periods);
+    root.insert("allTime", m_allTime);
 
     root.insert("pinHash", m_pinHash);
     root.insert("pinSalt", m_pinSalt);

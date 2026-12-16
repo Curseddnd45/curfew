@@ -128,6 +128,14 @@ bool Backend::changePin(const QString &currentPin, const QString &newPin) {
     return true;
 }
 
+void Backend::setAllTime(bool on) {
+    if (m_allTime == on)
+        return;
+    m_allTime = on;
+    emit configChanged();
+    persistConfig();
+}
+
 void Backend::clearError() {
     if (m_error.isEmpty())
         return;
@@ -152,5 +160,6 @@ QString Backend::statusJson() const {
     o.insert("activePeriod", activePeriodName());
     o.insert("pinSet", !m_pinHash.isEmpty());
     o.insert("idleAvailable", m_idleAvailable);
+    o.insert("allTime", m_allTime);
     return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
 }

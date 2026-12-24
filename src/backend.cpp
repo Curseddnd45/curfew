@@ -11,11 +11,12 @@
 #include <QVariantMap>
 
 Backend::Backend(QObject *parent, const QString &configDir, const QString &stateDir,
-                 IdleSource *idle)
+                 IdleSource *idle, bool manageScreenLock)
     : QObject(parent),
       m_configDir(configDir.isEmpty() ? QDir::homePath() + "/.config/curfew" : configDir),
       m_stateDir(stateDir.isEmpty() ? QDir::homePath() + "/.local/state/curfew" : stateDir),
-      m_idle(idle ? idle : new IdleSource(this)) {
+      m_idle(idle ? idle : new IdleSource(this)),
+      m_manageScreenLock(manageScreenLock) {
     loadConfig();
     loadState();
 
@@ -24,6 +25,7 @@ Backend::Backend(QObject *parent, const QString &configDir, const QString &state
         m_day = today;
         m_usedSeconds = 0;
         m_firedWarnings.clear();
+        m_graceUsed = false;
         m_limitSeconds = resolveBaseSeconds(today);
         persistState();
     }
@@ -38,6 +40,11 @@ Backend::Backend(QObject *parent, const QString &configDir, const QString &state
     m_timer.setInterval(1000);
     connect(&m_timer, &QTimer::timeout, this, &Backend::tick);
     m_timer.start();
+
+    if (m_manageScreenLock) {
+        startIpcServer();
+        syncScreenLock();
+    }
 }
 
 void Backend::tick() {
@@ -58,6 +65,8 @@ void Backend::tick() {
     }
     if (!m_locked)
         fireWarnings();
+    if (m_locked != wasLocked)
+        syncScreenLock();
 
     if (++m_sincePersist >= 15) {
         m_sincePersist = 0;
@@ -73,6 +82,7 @@ void Backend::rolloverIfNeeded() {
     m_day = today;
     m_usedSeconds = 0;
     m_firedWarnings.clear();
+    m_graceUsed = false;
     m_limitSeconds = resolveBaseSeconds(today);
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
     m_warningActive = false;
@@ -81,6 +91,7 @@ void Backend::rolloverIfNeeded() {
     m_sincePersist = 0;
     persistState();
     emit configChanged();
+    syncScreenLock();
 }
 
 // Re-resolve today's limit from the (possibly just-changed) config and push the
@@ -94,6 +105,7 @@ void Backend::refreshTodayLimit() {
     m_warningMinutes = 0;
     m_notifiedTimeUp = false;
     emit timeChanged();
+    syncScreenLock();
 }
 
 int Backend::resolveBaseSeconds(const QDate &day) const {

@@ -43,10 +43,13 @@ bool Backend::addTime(int minutes, const QString &pin) {
     m_firedWarnings.clear(); // fresh countdown after more time is granted
     m_warningActive = false;
     m_notifiedTimeUp = false;
+    const bool wasLocked = m_locked;
     m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
     m_error.clear();
     emit timeChanged();
     persistState();
+    if (m_locked != wasLocked)
+        syncScreenLock();
     return true;
 }
 
@@ -134,6 +137,24 @@ void Backend::setAllTime(bool on) {
     m_allTime = on;
     emit configChanged();
     persistConfig();
+}
+
+bool Backend::useGrace() {
+    if (m_graceUsed || !m_locked)
+        return false;
+    m_graceUsed = true;
+    m_limitSeconds += 2 * 60;
+    m_firedWarnings.clear();
+    m_warningActive = false;
+    m_notifiedTimeUp = false;
+    const bool wasLocked = m_locked;
+    m_locked = (m_limitSeconds - m_usedSeconds) <= 0;
+    m_error.clear();
+    emit timeChanged();
+    persistState();
+    if (m_locked != wasLocked)
+        syncScreenLock();
+    return true;
 }
 
 void Backend::clearError() {

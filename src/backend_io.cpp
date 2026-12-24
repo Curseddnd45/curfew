@@ -106,6 +106,7 @@ void Backend::loadState() {
         m_day = QDate::fromString(root.value("date").toString(), Qt::ISODate);
         m_usedSeconds = root.value("usedSeconds").toInt(0);
         m_limitSeconds = root.value("limitSeconds").toInt(0);
+        m_graceUsed = root.value("graceUsed").toBool(false);
         m_firedWarnings.clear();
         for (const QJsonValue &v : root.value("firedWarnings").toArray())
             m_firedWarnings.append(QString::number(v.toInt()));
@@ -118,6 +119,7 @@ void Backend::persistState() {
     root.insert("date", m_day.toString(Qt::ISODate));
     root.insert("usedSeconds", m_usedSeconds);
     root.insert("limitSeconds", m_limitSeconds);
+    root.insert("graceUsed", m_graceUsed);
 
     QJsonArray fired;
     for (const QString &v : m_firedWarnings)

@@ -3,6 +3,7 @@
         <file alias="Main.qml">Main.qml</file>
         <file alias="components/LockOverlay.qml">components/LockOverlay.qml</file>
         <file alias="components/DadPanel.qml">components/DadPanel.qml</file>
+        <file alias="lock/LockScreen.qml">lock/LockScreen.qml</file>
         <file alias="i18n/en.json">i18n/en.json</file>
         <file alias="i18n/da.json">i18n/da.json</file>
         <file alias="i18n/de.json">i18n/de.json</file>

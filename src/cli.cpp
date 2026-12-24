@@ -2,6 +2,9 @@
 
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocalSocket>
 #include <QMap>
 #include <QStringList>
 #include <QTextStream>
@@ -26,6 +29,40 @@ QMap<QString, QString> parseOptions(const QStringList &args) {
 
 QString okJson(bool ok) {
     return ok ? QStringLiteral("{\"ok\":true}") : QStringLiteral("{\"ok\":false}");
+}
+
+// Hand the request to the running Curfew window so its in-memory state and
+// lock screen update immediately. Returns false in *handled when no window
+// is listening (then the caller edits the files directly).
+bool tryIpcAdd(int minutes, const QString &pin, bool *handled) {
+    *handled = false;
+    QLocalSocket socket;
+    socket.connectToServer(Backend::ipcSocketPath());
+    if (!socket.waitForConnected(300))
+        return false;
+
+    QJsonObject request;
+    request.insert("cmd", QStringLiteral("add"));
+    request.insert("minutes", minutes);
+    request.insert("pin", pin);
+    socket.write(QJsonDocument(request).toJson(QJsonDocument::Compact) + "\n");
+    socket.flush();
+
+    QByteArray reply;
+    while (true) {
+        while (!reply.contains('\n')) {
+            if (!socket.waitForReadyRead(1500))
+                return false;
+            reply += socket.readAll();
+        }
+        const QByteArray line = reply.left(reply.indexOf('\n')).trimmed();
+        reply.remove(0, reply.indexOf('\n') + 1);
+        const QJsonObject response = QJsonDocument::fromJson(line).object();
+        if (!response.contains("ok"))
+            continue; // skip broadcast events such as "unlocked"
+        *handled = true;
+        return response.value("ok").toBool();
+    }
 }
 }
 
@@ -60,9 +97,8 @@ int runCli(const QStringList &args) {
         return 0;
     }
 
-    Backend backend;
-
     if (command == "status") {
+        Backend backend;
         if (json)
             out << backend.statusJson() << "\n";
         else
@@ -72,13 +108,20 @@ int runCli(const QStringList &args) {
     }
 
     if (command == "add") {
-        const bool ok = backend.addTime(opts.value("minutes").toInt(), opts.value("pin"));
-        out << (json ? okJson(ok) : ok ? QStringLiteral("ok") : QStringLiteral("failed"))
+        bool handled = false;
+        const bool ok = tryIpcAdd(opts.value("minutes").toInt(), opts.value("pin"), &handled);
+        bool success = ok;
+        if (!handled) {
+            Backend backend;
+            success = backend.addTime(opts.value("minutes").toInt(), opts.value("pin"));
+        }
+        out << (json ? okJson(success) : success ? QStringLiteral("ok") : QStringLiteral("failed"))
             << "\n";
-        return ok ? 0 : 1;
+        return success ? 0 : 1;
     }
 
     if (command == "set-weekday") {
+        Backend backend;
         const bool ok = backend.setWeekday(opts.value("day").toInt(),
                                            opts.value("minutes").toInt(),
                                            opts.value("pin"));

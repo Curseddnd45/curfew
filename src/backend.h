@@ -3,7 +3,9 @@
 #include <QByteArray>
 #include <QDate>
 #include <QDateTime>
+#include <QList>
 #include <QObject>
+#include <QProcess>
 #include <QString>
 #include <QStringList>
 #include <QTimer>
@@ -11,6 +13,9 @@
 #include <QVariantMap>
 
 #include "idlesource.h"
+
+class QLocalServer;
+class QLocalSocket;
 
 // Curfew's core: tracks active (non-idle) screen time for the day, applies the
 // weekday or holiday limit, warns at 30/15/2 minutes remaining, and locks
@@ -23,6 +28,7 @@ class Backend : public QObject {
     Q_PROPERTY(int limitSeconds READ limitSeconds NOTIFY timeChanged)
     Q_PROPERTY(int remainingSeconds READ remainingSeconds NOTIFY timeChanged)
     Q_PROPERTY(bool locked READ locked NOTIFY timeChanged)
+    Q_PROPERTY(bool graceAvailable READ graceAvailable NOTIFY timeChanged)
     Q_PROPERTY(QString usedText READ usedText NOTIFY timeChanged)
     Q_PROPERTY(QString limitText READ limitText NOTIFY timeChanged)
     Q_PROPERTY(QString remainingText READ remainingText NOTIFY timeChanged)
@@ -43,12 +49,17 @@ public:
     explicit Backend(QObject *parent = nullptr,
                      const QString &configDir = QString(),
                      const QString &stateDir = QString(),
-                     IdleSource *idle = nullptr);
+                     IdleSource *idle = nullptr,
+                     bool manageScreenLock = false);
+
+    static QString ipcSocketPath();
+    void setAccentColor(const QString &color) { m_accentColor = color; }
 
     int usedSeconds() const { return m_usedSeconds; }
     int limitSeconds() const { return m_limitSeconds; }
     int remainingSeconds() const { return m_limitSeconds - m_usedSeconds; }
     bool locked() const { return m_locked; }
+    bool graceAvailable() const { return m_locked && !m_graceUsed; }
     QString usedText() const;
     QString limitText() const;
     QString remainingText() const;
@@ -75,6 +86,7 @@ public:
 
     // --- UI helpers (not PIN-gated) ---
     Q_INVOKABLE void setAllTime(bool on);
+    Q_INVOKABLE bool useGrace();
     Q_INVOKABLE void clearError();
     Q_INVOKABLE void clearWarning();
 
@@ -105,6 +117,13 @@ private:
     void persistConfig();
     void persistState();
 
+    void startIpcServer();
+    void handleIpcConnection();
+    void broadcastUnlocked();
+    void syncScreenLock();
+    void startLockScreen();
+    void stopLockScreen();
+
     static QString hashPin(const QString &salt, const QString &pin);
     static bool writeJsonAtomic(const QString &path, const QByteArray &json);
 
@@ -131,8 +150,18 @@ private:
     QTimer m_timer;
     bool m_locked = false;
     bool m_notifiedTimeUp = false; // "time's up" notification already sent today
+    bool m_graceUsed = false;      // one free 2-minute grace per day
     bool m_warningActive = false;
     int m_warningMinutes = 0;
     QString m_error;
     int m_sincePersist = 0;
+
+    // screen lock / IPC
+    bool m_manageScreenLock = false;
+    QString m_accentColor = QStringLiteral("#FFD60A");
+    QLocalServer *m_ipcServer = nullptr;
+    QList<QLocalSocket *> m_ipcSockets;
+    QProcess *m_lockProc = nullptr;
+    qint64 m_lockStartedMs = 0;
+    int m_lockFailures = 0;
 };

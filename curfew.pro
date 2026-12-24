@@ -1,4 +1,4 @@
-QT += core gui qml quick quickcontrols2 dbus
+QT += core gui qml quick quickcontrols2 dbus network
 
 CONFIG += c++17 release
 TARGET = curfew
@@ -16,6 +16,7 @@ SOURCES += \
     src/backend.cpp \
     src/backend_actions.cpp \
     src/backend_io.cpp \
+    src/backend_lock.cpp \
     src/backend_text.cpp \
     src/idlesource.cpp \
     src/theme.cpp \

@@ -38,7 +38,8 @@ int main(int argc, char *argv[]) {
         return runCli(args);
 
     Theme theme;
-    Backend backend;
+    Backend backend(nullptr, QString(), QString(), nullptr, true);
+    backend.setAccentColor(theme.accent());
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);

@@ -92,6 +92,29 @@ private slots:
         QCOMPARE(backend.remainingSeconds(), 600);
     }
 
+    void graceGivesTwoMinutesOncePerDay()
+    {
+        QTemporaryDir cfg, state;
+        QJsonObject root;
+        QJsonArray weekdays;
+        for (int i = 0; i < 7; ++i)
+            weekdays.append(0);
+        root.insert("weekday", weekdays);
+        write(cfg.path() + "/config.json", QJsonDocument(root).toJson());
+
+        Backend backend(nullptr, cfg.path(), state.path());
+        QVERIFY(backend.locked());
+        QVERIFY(backend.graceAvailable());
+        QVERIFY(backend.useGrace());
+        QVERIFY(!backend.locked());
+        QCOMPARE(backend.remainingSeconds(), 120);
+        QVERIFY(!backend.graceAvailable());
+        QVERIFY(!backend.useGrace()); // cannot stack
+
+        Backend reloaded(nullptr, cfg.path(), state.path());
+        QVERIFY(!reloaded.graceAvailable()); // still used on the same day
+    }
+
     void weekdayChangeUpdatesTodayRemaining()
     {
         QTemporaryDir cfg, state;

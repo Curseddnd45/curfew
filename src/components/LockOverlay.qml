@@ -85,5 +85,12 @@ Rectangle {
             highlighted: true
             onClicked: lock.submit()
         }
+
+        Button {
+            Layout.fillWidth: true
+            visible: backend.graceAvailable
+            text: qsTr("Two more minutes")
+            onClicked: backend.useGrace()
+        }
     }
 }

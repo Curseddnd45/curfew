@@ -17,8 +17,11 @@ your dad, is needed to add time or change the schedule.
   weekday schedule with no action needed.
 - **Warnings** at 30, 15, and 2 minutes remaining, shown as desktop
   notifications in the corner of the screen as well as in the window.
-- **Time's up lock.** A full-window lock that only the PIN can lift by adding
-  time. The Quit and Dad-panel actions are disabled while locked.
+- **Time's up lock.** A full-screen session lock (through Quickshell on
+  Wayland) covers every monitor and blocks other apps; the same screen takes
+  the PIN to add time, a one-time-per-day "Two more minutes" button to finish
+  up, plus a two-tap "Shut down" button so you can still turn the computer off. Quit and the Dad panel are out of reach while locked.
+  If Quickshell isn't available, an in-window lock is shown as a fallback.
 - **Survives restart.** Used time and any granted extra time are stored per
   day, so closing and reopening does not reset the count.
 

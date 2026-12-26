@@ -27,10 +27,9 @@ void dbg(const char *line) {
 }
 
 // How long (in milliseconds) without keyboard/mouse input before the compositor
-// reports the user as idle. Zero means "as soon as input stops" (the protocol
-// explicitly allows a zero timeout), so no extra time is counted after you
-// stop using the computer.
-constexpr uint32_t kIdleTimeoutMs = 0;
+// reports the user as idle. Kept at 1000 (1 s): zero makes Hyprland report idle
+// constantly, even while typing, so nothing would be counted.
+constexpr uint32_t kIdleTimeoutMs = 1000;
 
 // Candidate paths for the caller's own logind session. logind exposes a
 // symbolic "self" path plus numeric auto_/_<id> paths; try each so this works

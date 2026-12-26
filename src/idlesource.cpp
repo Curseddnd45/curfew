@@ -26,9 +26,11 @@ void dbg(const char *line) {
     std::fclose(f);
 }
 
-// Seconds without keyboard/mouse input before the compositor reports the
-// user as idle. Tweak here if you want the cutoff sooner or later.
-constexpr uint32_t kIdleTimeoutMs = 15000;
+// How long (in milliseconds) without keyboard/mouse input before the compositor
+// reports the user as idle. Zero means "as soon as input stops" (the protocol
+// explicitly allows a zero timeout), so no extra time is counted after you
+// stop using the computer.
+constexpr uint32_t kIdleTimeoutMs = 0;
 
 // Candidate paths for the caller's own logind session. logind exposes a
 // symbolic "self" path plus numeric auto_/_<id> paths; try each so this works
